@@ -1,112 +1,73 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { AnimatedCounter } from "@/components/common/common";
-import { fetchPool, PoolStats } from "@/lib/api";
 
 export function PoolView() {
-  const [pool, setPool] = useState<PoolStats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [poolValue, setPoolValue] = React.useState(2847310);
+  const [percentage, setPercentage] = React.useState(71.18);
+  const [perKm, setPerKm] = React.useState(8);
 
-  useEffect(() => {
-    fetchPool()
-      .then(setPool)
-      .catch(() => {})
-      .finally(() => setLoading(false));
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setPoolValue((prev) => {
+        const change = Math.floor(Math.random() * 1000 - 300);
+        const newVal = Math.max(2500000, Math.min(3200000, prev + change));
+        setPercentage((newVal / 4000000) * 100);
+        setPerKm(Math.floor(newVal / 350000));
+        return newVal;
+      });
+    }, 3000);
+    return () => clearInterval(interval);
   }, []);
-
-  const total = pool?.total_issued_amo ?? 0;
-  const paid = pool?.paid_amo ?? 0;
-  const unpaid = pool?.unpaid_amo ?? 0;
-  const paidPct = total > 0 ? (paid / total) * 100 : 0;
 
   return (
     <section className="snap-section pool-section" data-screen-label="02 Pool">
-      <div
-        className="section-header"
-        style={{ textAlign: "center", margin: "0 auto 80px" }}
-      >
-        <div
-          className="section-label"
-          style={{ display: "flex", justifyContent: "center" }}
-        >
-          04 / REWARD POOL
-        </div>
-        <h2 className="section-title" style={{ textAlign: "center" }}>
-          AMO 보상 현황
-        </h2>
-        <p className="section-hook" style={{ textAlign: "center" }}>
-          누적 발행된 AMO 보상의 지급 현황입니다
-        </p>
+      <div className="section-header" style={{ textAlign: "center", margin: "0 auto 80px" }}>
+        <div className="section-label" style={{ display: "flex", justifyContent: "center" }}>04 / REWARD POOL</div>
+        <h2 className="section-title" style={{ textAlign: "center" }}>오늘 받을 수 있는 보상</h2>
+        <p className="section-hook" style={{ textAlign: "center" }}>지금 주행하면 이만큼 받을 수 있어요</p>
       </div>
 
       <div className="view-content">
         <div className="pool-gauge-hero">
           <div className="pool-info-row">
             <div className="pool-info-card">
-              <div className="pool-info-label">미지급 AMO</div>
-              <div className="pool-info-value">
-                {loading ? "—" : <><AnimatedCounter value={unpaid} /> AMO</>}
-              </div>
+              <div className="pool-info-label">1km 주행 시</div>
+              <div className="pool-info-value">≈ {perKm} AMO</div>
             </div>
             <div className="pool-info-card primary">
-              <div className="pool-info-label">총 발행 AMO</div>
-              <div className="pool-info-value">
-                {loading ? "—" : <><AnimatedCounter value={total} /> AMO</>}
-              </div>
+              <div className="pool-info-label">오늘 남은 보상</div>
+              <div className="pool-info-value"><AnimatedCounter value={poolValue} /> AMO</div>
             </div>
             <div className="pool-info-card">
-              <div className="pool-info-label">지급 완료</div>
-              <div className="pool-info-value">{loading ? "—" : `${paidPct.toFixed(1)}%`}</div>
-              <div className="pool-info-sub">
-                {loading ? "" : `${paid.toLocaleString()} AMO`}
-              </div>
+              <div className="pool-info-label">남은 비율</div>
+              <div className="pool-info-value">{percentage.toFixed(1)}%</div>
+              <div className="pool-info-sub">아직 많이 남았어요!</div>
             </div>
           </div>
 
           <div className="pool-compact-card">
             <div className="pool-compact-header">AMO REWARD POOL</div>
             <div className="pool-compact-value">
-              {loading ? (
-                <span style={{ opacity: 0.4 }}>로딩 중...</span>
-              ) : (
-                <>
-                  <AnimatedCounter value={total} />
-                  <span className="pool-compact-unit">AMO</span>
-                </>
-              )}
+              <AnimatedCounter value={poolValue} />
+              <span className="pool-compact-unit">AMO</span>
             </div>
             <div className="pool-compact-bar">
-              <div
-                className="pool-compact-fill"
-                style={{
-                  width: `${paidPct}%`,
-                  transition: "width 1.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                }}
-              >
+              <div className="pool-compact-fill" style={{ width: `${percentage}%` }}>
                 <div className="pool-compact-glow" />
               </div>
             </div>
-            <div className="pool-compact-footer">
-              {paidPct.toFixed(1)}% paid · {(100 - paidPct).toFixed(1)}% pending
-            </div>
+            <div className="pool-compact-footer">{percentage.toFixed(1)}% available · refill 24h</div>
           </div>
 
           <div className="pool-gauge-wrap-long">
             <div className="pool-gauge-bar-long">
-              <div
-                className="pool-gauge-fill"
-                style={{
-                  width: `${paidPct}%`,
-                  transition: "width 1.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                }}
-              >
+              <div className="pool-gauge-fill" style={{ width: `${percentage}%`, transition: "width 2s cubic-bezier(0.4, 0, 0.2, 1)" }}>
                 <div className="pool-gauge-glow" />
               </div>
             </div>
-            <div className="pool-gauge-note">
-              지급 완료 비율
-            </div>
+            <div className="pool-gauge-note">내일 오전 0시에 새로 충전됩니다</div>
           </div>
         </div>
       </div>
